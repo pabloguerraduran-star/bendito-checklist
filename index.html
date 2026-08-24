@@ -54,9 +54,12 @@
   ::selection{ background:var(--accent-wash); }
 
   .topbar{ position:sticky; top:0; z-index:5; background:var(--paper); border-bottom:1px solid var(--line); padding:12px 16px; }
-  .topbar .row1{ display:flex; align-items:baseline; justify-content:space-between; gap:10px; }
-  .topbar h1{ font-size:15px; font-weight:700; margin:0; }
-  .topbar .meta{ font-size:12.5px; color:var(--mut); }
+  .topbar .row1{ display:flex; align-items:center; justify-content:space-between; gap:10px; }
+  .tb-heading{ display:flex; align-items:baseline; gap:8px; min-width:0; overflow:hidden; }
+  .topbar h1{ font-size:15px; font-weight:700; margin:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .topbar .meta{ font-size:12.5px; color:var(--mut); white-space:nowrap; }
+  .topbar-reset{ flex:none; padding:7px 10px; border-radius:8px; border:1.5px solid var(--line); background:var(--paper);
+    color:var(--ink-2); font-size:12px; font-weight:600; }
   .progress-wrap{ margin-top:8px; height:6px; background:var(--line); border-radius:3px; overflow:hidden; }
   .progress-bar{ height:100%; background:var(--accent); width:0%; transition:width .25s ease; }
   .progress-bar.deliv{ background:var(--deliv); }
@@ -187,8 +190,11 @@
 
   <div class="topbar" id="topbar" style="display:none">
     <div class="row1">
-      <h1 id="tb-title">Checklist</h1>
-      <span class="meta" id="tb-meta"></span>
+      <div class="tb-heading">
+        <h1 id="tb-title">Checklist</h1>
+        <span class="meta" id="tb-meta"></span>
+      </div>
+      <button class="topbar-reset" id="topbar-reset-btn" title="Volver al inicio y empezar una carga nueva">🏠 Inicio</button>
     </div>
     <div class="progress-wrap"><div class="progress-bar" id="progress-bar"></div></div>
     <div class="progress-label" id="progress-label">0 de 0</div>
@@ -380,7 +386,7 @@
   function showScreen(name){
     state.screen = name; save();
     Object.entries(screens).forEach(([k,node]) => node.classList.toggle('hidden', k !== name));
-    el('topbar').style.display = (name === 'load' || name === 'entrega') ? 'block' : 'none';
+    el('topbar').style.display = (name === 'load' || name === 'approve' || name === 'entrega') ? 'block' : 'none';
     if (name === 'load'){ renderLoadChecklist(); updateLoadProgress(); }
     if (name === 'approve'){ renderApprove(); }
     if (name === 'entrega'){ renderEntregaChecklist(); updateEntregaProgress(); }
@@ -785,6 +791,15 @@
     }
   });
 
+  function performFullReset(){
+    state = freshState(); parsedRutas = null; parsedTotals = null; save();
+    el('ch-code').value = ''; el('ch-details').classList.add('hidden'); el('ch-msg').classList.add('hidden');
+    el('s-chofer').value = '';
+    el('paste-area').value = ''; el('ad-tarde').checked = false; el('routes-list').innerHTML = ''; el('parse-msg').classList.add('hidden');
+    el('reset-btn').textContent = 'Nueva carga';
+    showScreen('mode');
+  }
+
   let resetArmed = false;
   el('reset-btn').addEventListener('click', () => {
     if (!resetArmed){
@@ -794,12 +809,11 @@
       return;
     }
     resetArmed = false;
-    state = freshState(); parsedRutas = null; parsedTotals = null; save();
-    el('ch-code').value = ''; el('ch-details').classList.add('hidden'); el('ch-msg').classList.add('hidden');
-    el('s-chofer').value = '';
-    el('paste-area').value = ''; el('ad-tarde').checked = false; el('routes-list').innerHTML = ''; el('parse-msg').classList.add('hidden');
-    el('reset-btn').textContent = 'Nueva carga';
-    showScreen('mode');
+    performFullReset();
+  });
+
+  el('topbar-reset-btn').addEventListener('click', () => {
+    if (confirm('¿Empezar una carga nueva? Se perderá todo lo marcado en esta ruta.')) performFullReset();
   });
 
   function formatTime(ts){ return new Date(ts).toLocaleTimeString('es-CL', {hour:'2-digit', minute:'2-digit'}); }

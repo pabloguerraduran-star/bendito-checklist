@@ -225,6 +225,12 @@
           <label for="paste-area">Pega acá la tabla completa (copiada desde Excel, con encabezados RUTA / CLIENTE)</label>
           <textarea id="paste-area" placeholder="Pega las celdas copiadas desde Excel…"></textarea>
         </div>
+        <div class="field" style="margin-bottom:8px">
+          <label style="display:flex;align-items:center;gap:8px;font-weight:400;cursor:pointer">
+            <input type="checkbox" id="ad-tarde" style="width:18px;height:18px;flex:none">
+            Es turno tarde — juntar todas las rutas en un solo pedido para un chofer
+          </label>
+        </div>
         <button class="secondary-btn" id="parse-btn" style="margin-top:0">Procesar tabla</button>
         <div id="parse-msg" class="hidden"></div>
       </div>
@@ -458,14 +464,42 @@
   }
 
   // ================= ADMIN =================
+  const MERGED_ROUTE_NAME = 'TARDE — Todas las rutas';
+
+  function mergeRoutesIntoOne(rutas, totals, rutaNames){
+    const paradas = [];
+    rutaNames.forEach(rutaName => {
+      (rutas[rutaName] || []).forEach(parada => {
+        paradas.push({ cliente: rutaName + ' · ' + parada.cliente, items: parada.items });
+      });
+    });
+    const mergedTotals = {};
+    rutaNames.forEach(rutaName => {
+      Object.entries(totals[rutaName] || {}).forEach(([cat, qty]) => {
+        const num = parseFloat(String(qty).replace(',', '.'));
+        if (isNaN(num)) return;
+        mergedTotals[cat] = (mergedTotals[cat] || 0) + num;
+      });
+    });
+    Object.keys(mergedTotals).forEach(cat => { mergedTotals[cat] = String(mergedTotals[cat]); });
+    return { rutas: { [MERGED_ROUTE_NAME]: paradas }, totals: { [MERGED_ROUTE_NAME]: mergedTotals } };
+  }
+
   el('parse-btn').addEventListener('click', () => {
     const text = el('paste-area').value;
     if (!text.trim()){ setParseMsg('Pega la tabla primero.', true); return; }
     const result = parsePedidosTable(text);
     if (result.error){ setParseMsg(result.error, true); el('routes-list').innerHTML=''; return; }
-    parsedRutas = result.rutas; parsedTotals = result.totals;
-    setParseMsg(`Encontré ${result.rutaNames.length} ruta(s). Copia o descarga el código de cada una.`, false);
-    renderRoutesList(result.rutaNames);
+    if (el('ad-tarde').checked){
+      const merged = mergeRoutesIntoOne(result.rutas, result.totals, result.rutaNames);
+      parsedRutas = merged.rutas; parsedTotals = merged.totals;
+      setParseMsg(`Turno tarde: junté ${result.rutaNames.length} ruta(s) en un solo pedido para un chofer.`, false);
+      renderRoutesList([MERGED_ROUTE_NAME]);
+    } else {
+      parsedRutas = result.rutas; parsedTotals = result.totals;
+      setParseMsg(`Encontré ${result.rutaNames.length} ruta(s). Copia o descarga el código de cada una.`, false);
+      renderRoutesList(result.rutaNames);
+    }
   });
 
   function setParseMsg(msg, isError){
@@ -763,7 +797,7 @@
     state = freshState(); parsedRutas = null; parsedTotals = null; save();
     el('ch-code').value = ''; el('ch-details').classList.add('hidden'); el('ch-msg').classList.add('hidden');
     el('s-chofer').value = '';
-    el('paste-area').value = ''; el('routes-list').innerHTML = ''; el('parse-msg').classList.add('hidden');
+    el('paste-area').value = ''; el('ad-tarde').checked = false; el('routes-list').innerHTML = ''; el('parse-msg').classList.add('hidden');
     el('reset-btn').textContent = 'Nueva carga';
     showScreen('mode');
   });

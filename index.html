@@ -1,0 +1,781 @@
+<!DOCTYPE html>
+<html lang="es-CL">
+<head>
+<meta charset="utf8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Checklist de Carga · Bendito Chef</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%9A%9A%3C/text%3E%3C/svg%3E">
+<style>:root{color-scheme:light}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}</style>
+</head>
+<body>
+<style>
+  :root{
+    --paper:#ffffff; --panel:#f7f8fa; --ink:#14161a; --ink-2:#42474f; --mut:#6b7280; --line:#e5e7eb;
+    --accent:#2f6fed; --accent-ink:#ffffff; --accent-wash:#eaf0fe;
+    --ok:#1f9d55; --ok-wash:#e8f7ee;
+    --warn:#b45309; --warn-wash:#fdf1e3;
+    --appr:#7c3aed; --appr-wash:#f1eafe;
+    --deliv:#0d9488; --deliv-wash:#e4f6f4;
+    --sans:-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+    --mono:'SF Mono',Menlo,Consolas,monospace;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --paper:#131417; --panel:#1b1d22; --ink:#f2f3f5; --ink-2:#c7cbd1; --mut:#8b909a; --line:#2a2d34;
+      --accent:#6d9dff; --accent-ink:#0c1220; --accent-wash:#1c2740;
+      --ok:#49d17f; --ok-wash:#123321;
+      --warn:#f5a742; --warn-wash:#3a2a12;
+      --appr:#a78bfa; --appr-wash:#241c3d;
+      --deliv:#2dd4c4; --deliv-wash:#0f2e2b;
+    }
+  }
+  :root[data-theme="dark"]{
+    --paper:#131417; --panel:#1b1d22; --ink:#f2f3f5; --ink-2:#c7cbd1; --mut:#8b909a; --line:#2a2d34;
+    --accent:#6d9dff; --accent-ink:#0c1220; --accent-wash:#1c2740;
+    --ok:#49d17f; --ok-wash:#123321;
+    --warn:#f5a742; --warn-wash:#3a2a12;
+    --appr:#a78bfa; --appr-wash:#241c3d;
+    --deliv:#2dd4c4; --deliv-wash:#0f2e2b;
+  }
+  :root[data-theme="light"]{
+    --paper:#ffffff; --panel:#f7f8fa; --ink:#14161a; --ink-2:#42474f; --mut:#6b7280; --line:#e5e7eb;
+    --accent:#2f6fed; --accent-ink:#ffffff; --accent-wash:#eaf0fe;
+    --ok:#1f9d55; --ok-wash:#e8f7ee;
+    --warn:#b45309; --warn-wash:#fdf1e3;
+    --appr:#7c3aed; --appr-wash:#f1eafe;
+    --deliv:#0d9488; --deliv-wash:#e4f6f4;
+  }
+  *,*::before,*::after{ box-sizing:border-box; }
+  @media (prefers-reduced-motion: reduce){ *{ transition:none !important; } }
+  body{ background:var(--panel); color:var(--ink); font-family:var(--sans); font-size:16px; line-height:1.4; -webkit-font-smoothing:antialiased; }
+  .app{ max-width:480px; margin:0 auto; min-height:100vh; background:var(--paper); display:flex; flex-direction:column; }
+  button{ font-family:inherit; }
+  input,textarea,select{ font-family:inherit; }
+  ::selection{ background:var(--accent-wash); }
+
+  .topbar{ position:sticky; top:0; z-index:5; background:var(--paper); border-bottom:1px solid var(--line); padding:12px 16px; }
+  .topbar .row1{ display:flex; align-items:baseline; justify-content:space-between; gap:10px; }
+  .topbar h1{ font-size:15px; font-weight:700; margin:0; }
+  .topbar .meta{ font-size:12.5px; color:var(--mut); }
+  .progress-wrap{ margin-top:8px; height:6px; background:var(--line); border-radius:3px; overflow:hidden; }
+  .progress-bar{ height:100%; background:var(--accent); width:0%; transition:width .25s ease; }
+  .progress-bar.deliv{ background:var(--deliv); }
+  .progress-label{ font-size:11.5px; color:var(--mut); margin-top:5px; font-variant-numeric:tabular-nums; }
+
+  main{ flex:1; padding:16px; padding-bottom:100px; }
+
+  .mode-pick{ display:flex; flex-direction:column; gap:12px; margin-top:10px; }
+  .mode-card{ border:1.5px solid var(--line); border-radius:14px; padding:20px; text-align:left; background:var(--paper); }
+  .mode-card .em{ font-size:26px; margin-bottom:8px; display:block; }
+  .mode-card b{ display:block; font-size:16px; margin-bottom:4px; }
+  .mode-card span{ font-size:13px; color:var(--mut); }
+  .mode-card:active{ background:var(--panel); }
+
+  .mode-switch{ font-size:12px; color:var(--mut); background:none; border:none; padding:4px 0; text-decoration:underline; }
+
+  .field{ margin-bottom:14px; }
+  .field label{ display:block; font-size:12px; font-weight:600; color:var(--ink-2); margin-bottom:5px; }
+  .field input, .field select, .field textarea{ width:100%; padding:11px 12px; font-size:16px; border:1.5px solid var(--line);
+    border-radius:8px; background:var(--paper); color:var(--ink); }
+  .field textarea{ min-height:88px; font-family:var(--mono); font-size:12.5px; resize:vertical; }
+  .field input:focus, .field select:focus, .field textarea:focus, button:focus-visible{ outline:2px solid var(--accent); outline-offset:1px; }
+  .grid2{ display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+
+  .section-title{ font-size:12px; font-weight:700; letter-spacing:.04em; text-transform:uppercase; color:var(--mut);
+    margin:22px 0 10px; display:flex; align-items:center; justify-content:space-between; }
+  .section-title:first-child{ margin-top:0; }
+
+  .import-box{ border:1.5px dashed var(--line); border-radius:10px; padding:14px; background:var(--panel); }
+  .import-result{ font-size:12.5px; color:var(--ok); margin-top:8px; }
+  .import-error{ font-size:12.5px; color:var(--warn); margin-top:8px; }
+
+  .item-row{ display:flex; align-items:center; gap:10px; padding:8px 0; }
+  .item-row input[type=text]{ flex:2; }
+  .item-row input[type=text].qty{ flex:1; }
+  .item-row .rm{ flex:none; width:34px; height:34px; border-radius:8px; border:1.5px solid var(--line);
+    background:var(--paper); color:var(--mut); font-size:18px; line-height:1; }
+
+  .parada-preview{ border:1px solid var(--line); border-radius:10px; padding:10px 12px; margin-bottom:8px; background:var(--paper); }
+  .parada-preview .ph{ display:flex; justify-content:space-between; align-items:center; }
+  .parada-preview .ph b{ font-size:14px; }
+  .parada-preview .ph button{ background:none; border:none; color:var(--mut); font-size:17px; padding:2px 6px; }
+  .parada-preview .pi{ font-size:12px; color:var(--mut); margin-top:3px; }
+
+  .totals-card{ border:1px solid var(--accent); background:var(--accent-wash); border-radius:10px; padding:12px 14px; margin-bottom:14px; }
+  .totals-card .tt{ font-size:11px; font-weight:700; letter-spacing:.04em; text-transform:uppercase; color:var(--accent); margin-bottom:8px; }
+  .totals-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:8px 10px; }
+  .totals-grid .tg{ font-size:11px; color:var(--ink-2); line-height:1.25; }
+  .totals-grid .tg b{ display:block; font-size:16px; font-variant-numeric:tabular-nums; color:var(--ink); }
+
+  .add-btn{ width:100%; padding:12px; border-radius:8px; border:1.5px dashed var(--line); background:var(--paper);
+    color:var(--accent); font-size:14px; font-weight:600; margin-top:4px; }
+
+  .primary-btn{ width:100%; padding:15px; border-radius:10px; border:none; background:var(--accent);
+    color:var(--accent-ink); font-size:15.5px; font-weight:700; }
+  .primary-btn.approve{ background:var(--appr); }
+  .primary-btn.deliver{ background:var(--deliv); }
+  .secondary-btn{ width:100%; padding:13px; border-radius:10px; border:1.5px solid var(--line); background:var(--paper);
+    color:var(--ink-2); font-size:14.5px; font-weight:600; margin-top:10px; }
+  .small-btn{ padding:9px 12px; border-radius:8px; border:1.5px solid var(--line); background:var(--paper);
+    color:var(--ink-2); font-size:12.5px; font-weight:600; }
+
+  .footer-bar{ position:sticky; bottom:0; background:var(--paper); border-top:1px solid var(--line); padding:12px 16px 16px; }
+  .footer-static{ position:static; border:none; padding:20px 0 0; }
+
+  .manual-form{ border:1.5px solid var(--line); border-radius:10px; padding:12px; margin-top:8px; background:var(--paper); }
+
+  .parada-group{ margin-bottom:6px; }
+  .parada-head{ font-size:13px; font-weight:700; color:var(--ink-2); background:var(--panel); padding:8px 10px;
+    border-radius:8px 8px 0 0; margin-top:14px; display:flex; justify-content:space-between; }
+  .parada-head .pct{ font-weight:400; color:var(--mut); font-variant-numeric:tabular-nums; }
+  .parada-group:first-child .parada-head{ margin-top:0; }
+  .parada-group .check-row:first-child{ border-radius:0; }
+  .parada-group .check-row:last-child{ border-radius:0 0 8px 8px; }
+
+  .route-pack{ border:1px solid var(--line); border-radius:12px; padding:14px; margin-bottom:12px; background:var(--paper); }
+  .route-pack .rh{ display:flex; justify-content:space-between; align-items:baseline; margin-bottom:8px; }
+  .route-pack .rh b{ font-size:15px; }
+  .route-pack .rh span{ font-size:12px; color:var(--mut); }
+  .route-pack .btns{ display:flex; gap:8px; margin-top:10px; }
+  .route-pack .btns button{ flex:1; }
+  .route-pack .code-box{ font-family:var(--mono); font-size:10.5px; color:var(--mut); background:var(--panel);
+    border-radius:6px; padding:8px; max-height:0; overflow:hidden; transition:max-height .2s ease; word-break:break-all; }
+  .route-pack .code-box.open{ max-height:120px; overflow-y:auto; margin-top:8px; }
+  .copied-msg{ font-size:11.5px; color:var(--ok); margin-top:6px; text-align:center; }
+
+  /* checklist rows (compartido: carga por categoría y entrega por cliente) */
+  .check-row{ display:flex; align-items:center; gap:12px; padding:14px 10px; border:1px solid var(--line); border-top:none;
+    cursor:pointer; -webkit-tap-highlight-color:transparent; }
+  .check-row:first-child{ border-top:1px solid var(--line); border-radius:8px 8px 0 0; }
+  .check-row:last-child{ border-radius:0 0 8px 8px; }
+  .check-row .box{ width:26px; height:26px; border-radius:7px; border:2px solid var(--line); flex:none;
+    display:flex; align-items:center; justify-content:center; transition:background .15s,border-color .15s; }
+  .check-row.checked .box{ background:var(--ok); border-color:var(--ok); }
+  .check-row.deliv.checked .box{ background:var(--deliv); border-color:var(--deliv); }
+  .check-row .box svg{ width:15px; height:15px; opacity:0; transition:opacity .15s; }
+  .check-row.checked .box svg{ opacity:1; }
+  .check-row .info{ flex:1; min-width:0; }
+  .check-row .nm{ font-size:15px; font-weight:600; }
+  .check-row.checked .nm{ color:var(--mut); text-decoration:line-through; text-decoration-color:var(--line); }
+  .check-row .qty{ font-size:12px; color:var(--mut); font-variant-numeric:tabular-nums; }
+  .check-row .time{ font-size:11px; color:var(--ok); font-variant-numeric:tabular-nums; flex:none; }
+  .check-row.deliv .time{ color:var(--deliv); }
+
+  .summary-card{ border:1px solid var(--line); border-radius:12px; padding:16px; background:var(--panel); margin-bottom:16px; }
+  .summary-card.approved{ border-color:var(--appr); background:var(--appr-wash); }
+  .summary-card .k{ font-size:11px; color:var(--mut); text-transform:uppercase; letter-spacing:.04em; }
+  .summary-card .v{ font-size:14.5px; margin-bottom:10px; }
+  .summary-card .v:last-child{ margin-bottom:0; }
+  .summary-list{ font-size:13.5px; }
+  .summary-list .sgroup{ font-weight:700; font-size:12.5px; color:var(--ink-2); margin:10px 0 2px; }
+  .summary-list .sgroup:first-child{ margin-top:0; }
+  .summary-list .srow{ display:flex; justify-content:space-between; gap:8px; padding:7px 0; border-bottom:1px solid var(--line); }
+  .summary-list .srow:last-child{ border-bottom:none; }
+  .summary-list .st-ok{ color:var(--ok); font-weight:600; }
+  .summary-list .st-deliv{ color:var(--deliv); font-weight:600; }
+  .summary-list .st-warn{ color:var(--warn); font-weight:600; }
+  .hint{ font-size:12.5px; color:var(--mut); text-align:center; margin-top:10px; }
+  .badge{ display:inline-block; font-size:11px; font-weight:700; color:var(--appr); background:var(--appr-wash);
+    padding:3px 8px; border-radius:6px; margin-bottom:10px; margin-right:6px; }
+
+  .hidden{ display:none !important; }
+  h2.screen-title{ font-size:19px; margin:0 0 4px; }
+  p.screen-sub{ font-size:13.5px; color:var(--mut); margin:0 0 20px; }
+</style>
+
+<div class="app">
+
+  <div class="topbar" id="topbar" style="display:none">
+    <div class="row1">
+      <h1 id="tb-title">Checklist</h1>
+      <span class="meta" id="tb-meta"></span>
+    </div>
+    <div class="progress-wrap"><div class="progress-bar" id="progress-bar"></div></div>
+    <div class="progress-label" id="progress-label">0 de 0</div>
+  </div>
+
+  <main>
+
+    <!-- PANTALLA 0: ELEGIR MODO -->
+    <section id="screen-mode">
+      <h2 class="screen-title">Checklist de Carga</h2>
+      <p class="screen-sub">Bendito Chef · Logística. ¿Quién eres?</p>
+      <div class="mode-pick">
+        <button class="mode-card" id="pick-admin">
+          <span class="em">📋</span><b>Preparo las rutas</b>
+          <span>Sharyck u Oscar — pego la planilla de pedidos y genero el código de cada ruta para cada chofer.</span>
+        </button>
+        <button class="mode-card" id="pick-chofer">
+          <span class="em">🚚</span><b>Soy chofer</b>
+          <span>Recibí un código de mi ruta y quiero cargar mi checklist.</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- PANTALLA ADMIN: generar paquetes por ruta -->
+    <section id="screen-admin" class="hidden">
+      <h2 class="screen-title">Preparar rutas del día</h2>
+      <p class="screen-sub">Pega la tabla completa. Se genera un código por ruta — cópialo o descárgalo y envíaselo por WhatsApp a cada chofer.</p>
+
+      <div class="field"><label for="ad-fecha">Fecha</label><input type="date" id="ad-fecha"></div>
+
+      <div class="section-title">Importar planilla de pedidos</div>
+      <div class="import-box">
+        <div class="field" style="margin-bottom:8px">
+          <label for="paste-area">Pega acá la tabla completa (copiada desde Excel, con encabezados RUTA / CLIENTE)</label>
+          <textarea id="paste-area" placeholder="Pega las celdas copiadas desde Excel…"></textarea>
+        </div>
+        <button class="secondary-btn" id="parse-btn" style="margin-top:0">Procesar tabla</button>
+        <div id="parse-msg" class="hidden"></div>
+      </div>
+
+      <div class="section-title">Rutas encontradas</div>
+      <div id="routes-list"></div>
+
+      <button class="secondary-btn" id="mode-back-admin">← Volver</button>
+    </section>
+
+    <!-- PANTALLA CHOFER: importar código -->
+    <section id="screen-chofer" class="hidden">
+      <h2 class="screen-title">Tu ruta de hoy</h2>
+      <p class="screen-sub">Pega el código que te mandó Sharyck por WhatsApp.</p>
+
+      <div class="field">
+        <label for="ch-code">Código de ruta</label>
+        <textarea id="ch-code" placeholder="Pega acá el código…"></textarea>
+      </div>
+      <button class="secondary-btn" id="ch-load-btn" style="margin-top:0">Cargar mi ruta</button>
+      <div id="ch-msg" class="hidden"></div>
+
+      <div id="ch-details" class="hidden">
+        <div class="totals-card">
+          <div class="tt">Ruta: <span id="ch-ruta-nombre"></span></div>
+          <div class="totals-grid" id="ch-totals-grid"></div>
+        </div>
+        <div class="grid2">
+          <div class="field"><label for="s-fecha">Fecha</label><input type="date" id="s-fecha"></div>
+          <div class="field"><label for="s-chofer">Tu nombre</label><input type="text" id="s-chofer" placeholder="Nombre"></div>
+        </div>
+        <div class="footer-bar footer-static">
+          <button class="primary-btn" id="start-btn">Comenzar carga</button>
+          <div id="start-error" class="import-error hidden" style="text-align:center;margin-top:10px"></div>
+        </div>
+      </div>
+
+      <button class="secondary-btn" id="mode-back-chofer">← Volver</button>
+    </section>
+
+    <!-- PANTALLA: CARGA (por categoría / total) -->
+    <section id="screen-load" class="hidden">
+      <h2 class="screen-title">Carga</h2>
+      <p class="screen-sub">Marca cada categoría a medida que la cargas, con la cantidad total de la ruta.</p>
+
+      <div class="grid2">
+        <div class="field"><label for="l-temp">Temperatura (°C)</label><input type="text" inputmode="decimal" id="l-temp" placeholder="Ej. 4"></div>
+        <div class="field"><label for="l-carga">Quién carga</label><input type="text" id="l-carga"></div>
+      </div>
+
+      <div class="section-title">Categorías a cargar</div>
+      <div id="load-items"></div>
+
+      <div class="footer-bar footer-static">
+        <button class="primary-btn" id="finish-btn">Entregar a Oscar para aprobar</button>
+      </div>
+    </section>
+
+    <!-- PANTALLA: APROBACIÓN DE OSCAR -->
+    <section id="screen-approve" class="hidden">
+      <h2 class="screen-title">Aprobación de Oscar</h2>
+      <p class="screen-sub">Oscar revisa lo cargado antes de certificarlo y dejar salir al chofer.</p>
+
+      <div class="summary-list" id="approve-list"></div>
+
+      <div class="section-title">Certificación</div>
+      <div class="field"><label for="a-nombre">Aprobado por (Oscar)</label><input type="text" id="a-nombre" placeholder="Nombre de quien aprueba"></div>
+
+      <div class="footer-bar footer-static">
+        <button class="primary-btn approve" id="approve-btn">Aprobar y salir a reparto</button>
+        <div id="approve-error" class="import-error hidden" style="text-align:center;margin-top:10px"></div>
+        <button class="secondary-btn" id="back-to-load-btn">Volver a la carga</button>
+      </div>
+    </section>
+
+    <!-- PANTALLA: ENTREGA (por cliente) -->
+    <section id="screen-entrega" class="hidden">
+      <h2 class="screen-title">Entrega</h2>
+      <p class="screen-sub">Marca cada empresa a medida que la vas entregando en la ruta.</p>
+
+      <div id="entrega-items"></div>
+
+      <div class="footer-bar footer-static">
+        <button class="primary-btn deliver" id="finish-entrega-btn">Finalizar ruta y generar resumen</button>
+      </div>
+    </section>
+
+    <!-- PANTALLA: RESUMEN -->
+    <section id="screen-summary" class="hidden">
+      <h2 class="screen-title">Resumen de la ruta</h2>
+      <p class="screen-sub">Descárgalo y envíalo por WhatsApp a Dayan y Sharyck.</p>
+
+      <span class="badge" id="sum-badge"></span>
+      <div class="summary-card approved">
+        <div class="k">Ruta</div><div class="v" id="sum-ruta"></div>
+        <div class="k">Chofer</div><div class="v" id="sum-chofer"></div>
+        <div class="k">Fecha</div><div class="v" id="sum-fecha"></div>
+        <div class="k">Temperatura</div><div class="v" id="sum-temp"></div>
+        <div class="k">Quién carga</div><div class="v" id="sum-personas"></div>
+        <div class="k">Aprobado por</div><div class="v" id="sum-aprueba"></div>
+      </div>
+
+      <div class="section-title">Carga (por categoría)</div>
+      <div class="summary-list" id="summary-load-list"></div>
+
+      <div class="section-title">Entrega (por empresa)</div>
+      <div class="summary-list" id="summary-entrega-list"></div>
+
+      <div class="footer-bar footer-static">
+        <button class="primary-btn" id="download-btn">Descargar resumen</button>
+        <button class="secondary-btn" id="reset-btn">Nueva carga</button>
+      </div>
+      <p class="hint" id="download-hint"></p>
+    </section>
+
+  </main>
+</div>
+
+<script>
+(function(){
+  const STORAGE_KEY = 'bendito_checklist_carga_v5';
+  let state = load() || freshState();
+  let parsedRutas = null;   // { rutaName: [ {cliente, items:[{categoria,cantidad}]} ] }
+  let parsedTotals = null;  // { rutaName: {categoria: cantidad} }
+
+  function freshState(){
+    return {
+      screen: 'mode',
+      fecha: new Date().toISOString().slice(0,10),
+      ruta: '', chofer: '', temp: '', personaCarga: '',
+      paradas: [],
+      rutaTotals: {},
+      loadChecks: {},
+      deliveryChecks: {},
+      aprobadoPor: '', aprobadoHora: null
+    };
+  }
+  function save(){ try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }catch(e){} }
+  function load(){ try{ const r = localStorage.getItem(STORAGE_KEY); return r ? JSON.parse(r) : null; }catch(e){ return null; } }
+
+  const el = id => document.getElementById(id);
+  const screens = {
+    mode: el('screen-mode'), admin: el('screen-admin'), chofer: el('screen-chofer'),
+    load: el('screen-load'), approve: el('screen-approve'), entrega: el('screen-entrega'), summary: el('screen-summary')
+  };
+
+  function showScreen(name){
+    state.screen = name; save();
+    Object.entries(screens).forEach(([k,node]) => node.classList.toggle('hidden', k !== name));
+    el('topbar').style.display = (name === 'load' || name === 'entrega') ? 'block' : 'none';
+    if (name === 'load'){ renderLoadChecklist(); updateLoadProgress(); }
+    if (name === 'approve'){ renderApprove(); }
+    if (name === 'entrega'){ renderEntregaChecklist(); updateEntregaProgress(); }
+    if (name === 'summary'){ renderSummary(); }
+    window.scrollTo(0,0);
+  }
+
+  el('pick-admin').addEventListener('click', () => { el('ad-fecha').value = state.fecha; showScreen('admin'); });
+  el('pick-chofer').addEventListener('click', () => showScreen('chofer'));
+  el('mode-back-admin').addEventListener('click', () => showScreen('mode'));
+  el('mode-back-chofer').addEventListener('click', () => showScreen('mode'));
+
+  function effectiveTotals(){
+    if (state.rutaTotals && Object.keys(state.rutaTotals).length) return state.rutaTotals;
+    const t = {};
+    state.paradas.forEach(p => p.items.forEach(it => {
+      if (!it.categoria) return;
+      const n = parseFloat(String(it.cantidad).replace(',', '.'));
+      if (isNaN(n)){ if (!(it.categoria in t)) t[it.categoria] = it.cantidad || ''; return; }
+      t[it.categoria] = (parseFloat(t[it.categoria]) || 0) + n;
+    }));
+    return t;
+  }
+
+  // ================= PARSER (tabla completa → todas las rutas) =================
+  function parsePedidosTable(text){
+    const lines = text.split(/\r?\n/).map(l => l.split('\t'));
+    let headerIdx = -1, rutaCol = -1, clienteCol = -1;
+    for (let i=0;i<lines.length;i++){
+      const cells = lines[i].map(c=>(c||'').trim());
+      const rIdx = cells.findIndex(c => /^RUTA$/i.test(c));
+      const cIdx = cells.findIndex(c => /^CLIENTE$/i.test(c));
+      if (rIdx !== -1 && cIdx !== -1){ headerIdx = i; rutaCol = rIdx; clienteCol = cIdx; break; }
+    }
+    if (headerIdx === -1) return { error: 'No encontré una fila de encabezado con columnas RUTA y CLIENTE. Revisa que copiaste incluyendo esa fila.' };
+
+    const headers = lines[headerIdx].map(c=>(c||'').trim());
+    const catCols = headers.map((h,idx)=>({h,idx})).filter(o => o.idx!==rutaCol && o.idx!==clienteCol && o.h);
+
+    const rutas = {}; const totals = {};
+    let currentRuta = null;
+    for (let i=headerIdx+1;i<lines.length;i++){
+      const cells = lines[i];
+      if (!cells || cells.every(c=>!c || !c.trim())) continue;
+      const rutaCell = (cells[rutaCol]||'').trim();
+      const clienteCell = (cells[clienteCol]||'').trim();
+      const anyFirst = cells.find(c=>c && c.trim()) || '';
+
+      if (/^total\b/i.test(anyFirst)){
+        if (currentRuta){
+          const t = {};
+          catCols.forEach(({h, idx}) => {
+            const raw = (cells[idx]||'').trim();
+            if (!raw || raw === '-') return;
+            const num = parseFloat(raw.replace(',', '.'));
+            if (!isNaN(num) && num > 0) t[h] = raw;
+          });
+          totals[currentRuta] = t;
+        }
+        continue;
+      }
+      if (rutaCell && !clienteCell){
+        currentRuta = rutaCell.replace(/^[^\wÁÉÍÓÚÑáéíóúñ]+/,'').trim();
+        if (currentRuta && !rutas[currentRuta]) rutas[currentRuta] = [];
+        continue;
+      }
+      if (clienteCell && currentRuta){
+        const items = [];
+        catCols.forEach(({h, idx}) => {
+          const raw = (cells[idx]||'').trim();
+          if (!raw || raw === '-') return;
+          const num = parseFloat(raw.replace(',', '.'));
+          if (!isNaN(num) && num > 0){ items.push({ categoria:h, cantidad:raw }); }
+        });
+        if (items.length){ rutas[currentRuta].push({ cliente: clienteCell, items }); }
+      }
+    }
+    const rutaNames = Object.keys(rutas).filter(r => rutas[r].length > 0);
+    if (rutaNames.length === 0) return { error: 'No encontré filas de clientes con cantidades bajo ninguna ruta. Revisa el formato pegado.' };
+    return { rutas, totals, rutaNames };
+  }
+
+  // ================= ADMIN =================
+  el('parse-btn').addEventListener('click', () => {
+    const text = el('paste-area').value;
+    if (!text.trim()){ setParseMsg('Pega la tabla primero.', true); return; }
+    const result = parsePedidosTable(text);
+    if (result.error){ setParseMsg(result.error, true); el('routes-list').innerHTML=''; return; }
+    parsedRutas = result.rutas; parsedTotals = result.totals;
+    setParseMsg(`Encontré ${result.rutaNames.length} ruta(s). Copia o descarga el código de cada una.`, false);
+    renderRoutesList(result.rutaNames);
+  });
+
+  function setParseMsg(msg, isError){
+    const n = el('parse-msg'); n.textContent = msg; n.classList.remove('hidden');
+    n.className = isError ? 'import-error' : 'import-result';
+  }
+
+  function buildRoutePackage(rutaName){
+    return JSON.stringify({
+      v: 1, ruta: rutaName, fecha: el('ad-fecha').value || state.fecha,
+      rutaTotals: parsedTotals[rutaName] || {},
+      paradas: parsedRutas[rutaName]
+    });
+  }
+
+  function renderRoutesList(rutaNames){
+    const wrap = el('routes-list'); wrap.innerHTML = '';
+    rutaNames.forEach(rutaName => {
+      const clientes = parsedRutas[rutaName].length;
+      const card = document.createElement('div'); card.className = 'route-pack';
+      card.innerHTML = `
+        <div class="rh"><b>${escapeHtml(rutaName)}</b><span>${clientes} cliente(s)</span></div>
+        <div class="btns">
+          <button class="small-btn" data-copy="${escapeAttr(rutaName)}">Copiar código</button>
+          <button class="small-btn" data-dl="${escapeAttr(rutaName)}">Descargar archivo</button>
+          <button class="small-btn" data-show="${escapeAttr(rutaName)}">Ver código</button>
+        </div>
+        <div class="code-box" id="code-${cssSafe(rutaName)}"></div>
+        <div class="copied-msg hidden" id="copied-${cssSafe(rutaName)}"></div>`;
+      wrap.appendChild(card);
+    });
+    wrap.querySelectorAll('[data-copy]').forEach(btn => btn.addEventListener('click', async () => {
+      const rutaName = btn.dataset.copy;
+      const pkg = buildRoutePackage(rutaName);
+      const msgEl = el('copied-' + cssSafe(rutaName));
+      try{
+        if (navigator.clipboard && navigator.clipboard.writeText){
+          await navigator.clipboard.writeText(pkg);
+          msgEl.textContent = 'Copiado. Pégalo en un WhatsApp al chofer.'; msgEl.classList.remove('hidden');
+        } else { throw new Error('no clipboard'); }
+      } catch(e){
+        msgEl.textContent = 'No pude copiar automático — toca "Ver código" y selecciona el texto a mano.'; msgEl.classList.remove('hidden');
+      }
+    }));
+    wrap.querySelectorAll('[data-dl]').forEach(btn => btn.addEventListener('click', async () => {
+      const rutaName = btn.dataset.dl;
+      const pkg = buildRoutePackage(rutaName);
+      const filename = `Ruta ${rutaName} ${el('ad-fecha').value||''}.txt`.replace(/\s+/g,' ').trim();
+      try{
+        if (window.claude && window.claude.downloads){ await window.claude.downloads.save({ filename, data: pkg }); }
+        else { throw new Error('no downloads'); }
+      } catch(e){
+        const w = window.open('', '_blank');
+        if (w){ w.document.write('<pre style="white-space:pre-wrap;font-family:monospace;padding:20px">'+escapeHtml(pkg)+'</pre>'); }
+      }
+    }));
+    wrap.querySelectorAll('[data-show]').forEach(btn => btn.addEventListener('click', () => {
+      const rutaName = btn.dataset.show;
+      const box = el('code-' + cssSafe(rutaName));
+      if (box.classList.contains('open')){ box.classList.remove('open'); return; }
+      box.textContent = buildRoutePackage(rutaName);
+      box.classList.add('open');
+    }));
+  }
+
+  // ================= CHOFER: importar código =================
+  el('ch-load-btn').addEventListener('click', () => {
+    const text = el('ch-code').value.trim();
+    const msg = el('ch-msg'); msg.classList.remove('hidden');
+    if (!text){ msg.textContent = 'Pega el código primero.'; msg.className = 'import-error'; return; }
+    let data;
+    try{ data = JSON.parse(text); }
+    catch(e){ msg.textContent = 'No pude leer el código. Revisa que lo copiaste completo.'; msg.className = 'import-error'; return; }
+    if (!data || !data.ruta || !data.paradas){ msg.textContent = 'El código no tiene el formato esperado.'; msg.className = 'import-error'; return; }
+
+    msg.textContent = 'Ruta cargada correctamente.'; msg.className = 'import-result';
+    state.ruta = data.ruta;
+    state.rutaTotals = data.rutaTotals || {};
+    state.paradas = data.paradas;
+    state.fecha = data.fecha || state.fecha;
+    state.loadChecks = {}; state.deliveryChecks = {};
+    save();
+
+    el('ch-ruta-nombre').textContent = data.ruta;
+    const grid = el('ch-totals-grid'); grid.innerHTML = '';
+    Object.entries(effectiveTotals()).forEach(([cat, qty]) => {
+      const d = document.createElement('div'); d.className = 'tg';
+      d.innerHTML = `<b>${escapeHtml(qty)}</b>${escapeHtml(cat)}`;
+      grid.appendChild(d);
+    });
+    el('s-fecha').value = state.fecha;
+    el('ch-details').classList.remove('hidden');
+  });
+
+  el('s-fecha').addEventListener('input', e => { state.fecha = e.target.value; save(); });
+  el('s-chofer').addEventListener('input', e => { state.chofer = e.target.value; save(); });
+
+  el('start-btn').addEventListener('click', () => {
+    const errEl = el('start-error'); errEl.classList.add('hidden'); errEl.textContent = '';
+    if (!state.chofer.trim()){ errEl.textContent = 'Completa tu nombre.'; errEl.classList.remove('hidden'); return; }
+    if (!state.ruta.trim() || state.paradas.length === 0){ errEl.textContent = 'Falta cargar una ruta válida.'; errEl.classList.remove('hidden'); return; }
+    state.loadChecks = {}; state.deliveryChecks = {}; state.aprobadoPor = ''; state.aprobadoHora = null;
+    save();
+    showScreen('load');
+  });
+
+  // ================= CARGA (por categoría) =================
+  el('l-temp').addEventListener('input', e => { state.temp = e.target.value; save(); });
+  el('l-carga').addEventListener('input', e => { state.personaCarga = e.target.value; save(); });
+
+  function renderLoadChecklist(){
+    el('l-temp').value = state.temp || '';
+    el('l-carga').value = state.personaCarga || '';
+    el('tb-title').textContent = 'Carga · ' + (state.ruta || '');
+    el('tb-meta').textContent = state.chofer || '';
+
+    const wrap = el('load-items'); wrap.innerHTML = '';
+    Object.entries(effectiveTotals()).forEach(([cat, qty]) => {
+      const checked = !!state.loadChecks[cat];
+      const row = document.createElement('div');
+      row.className = 'check-row' + (checked ? ' checked' : '');
+      row.innerHTML = `
+        <div class="box"><svg viewBox="0 0 20 20" fill="none"><path d="M4 10.5l3.5 3.5L16 6" stroke="white" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <div class="info"><div class="nm">${escapeHtml(cat)}</div><div class="qty">Cantidad total: ${escapeHtml(qty)}</div></div>
+        <div class="time">${checked ? formatTime(state.loadChecks[cat]) : ''}</div>`;
+      row.addEventListener('click', () => {
+        if (state.loadChecks[cat]) delete state.loadChecks[cat]; else state.loadChecks[cat] = Date.now();
+        save(); renderLoadChecklist(); updateLoadProgress();
+      });
+      wrap.appendChild(row);
+    });
+  }
+  function updateLoadProgress(){
+    const total = Object.keys(effectiveTotals()).length;
+    const done = Object.keys(state.loadChecks).length;
+    el('progress-bar').classList.remove('deliv');
+    el('progress-bar').style.width = total ? (done/total*100) + '%' : '0%';
+    el('progress-label').textContent = `${done} de ${total} categorías cargadas`;
+  }
+
+  el('finish-btn').addEventListener('click', () => showScreen('approve'));
+
+  // ================= APROBACIÓN =================
+  function renderApprove(){
+    const list = el('approve-list'); list.innerHTML = '';
+    const g1 = document.createElement('div'); g1.className = 'sgroup'; g1.textContent = 'Carga por categoría'; list.appendChild(g1);
+    Object.entries(effectiveTotals()).forEach(([cat, qty]) => {
+      const checked = !!state.loadChecks[cat];
+      const row = document.createElement('div'); row.className = 'srow';
+      row.innerHTML = `<span>${escapeHtml(cat)} · ${escapeHtml(qty)}</span><span class="${checked?'st-ok':'st-warn'}">${checked ? formatTime(state.loadChecks[cat]) : 'no cargado'}</span>`;
+      list.appendChild(row);
+    });
+    const g2 = document.createElement('div'); g2.className = 'sgroup'; g2.textContent = 'Paradas de la ruta'; g2.style.marginTop='14px'; list.appendChild(g2);
+    state.paradas.forEach(p => {
+      const row = document.createElement('div'); row.className = 'srow';
+      row.innerHTML = `<span>${escapeHtml(p.cliente)}</span><span style="color:var(--mut)">${p.items.length} categoría(s)</span>`;
+      list.appendChild(row);
+    });
+    el('a-nombre').value = state.aprobadoPor || '';
+  }
+  el('a-nombre').addEventListener('input', e => { state.aprobadoPor = e.target.value; save(); });
+  el('back-to-load-btn').addEventListener('click', () => showScreen('load'));
+
+  el('approve-btn').addEventListener('click', () => {
+    const errEl = el('approve-error');
+    if (!state.aprobadoPor.trim()){ errEl.textContent = 'Ingresa el nombre de quien aprueba.'; errEl.classList.remove('hidden'); return; }
+    errEl.classList.add('hidden');
+    state.aprobadoHora = Date.now(); save();
+    showScreen('entrega');
+  });
+
+  // ================= ENTREGA (itemizada: cada producto, por empresa) =================
+  function totalDeliveryItemCount(){ return state.paradas.reduce((n,p)=>n+p.items.length,0); }
+
+  function renderEntregaChecklist(){
+    el('tb-title').textContent = 'Entrega · ' + (state.ruta || '');
+    el('tb-meta').textContent = state.chofer || '';
+    const wrap = el('entrega-items'); wrap.innerHTML = '';
+    state.paradas.forEach((parada, pi) => {
+      const group = document.createElement('div'); group.className = 'parada-group';
+      const doneInParada = parada.items.filter((it,ii) => !!state.deliveryChecks[`p${pi}-i${ii}`]).length;
+      const head = document.createElement('div'); head.className = 'parada-head';
+      head.innerHTML = `<span>${escapeHtml(parada.cliente)}</span><span class="pct">${doneInParada}/${parada.items.length}</span>`;
+      group.appendChild(head);
+      parada.items.forEach((item, ii) => {
+        const key = `p${pi}-i${ii}`;
+        const checked = !!state.deliveryChecks[key];
+        const row = document.createElement('div');
+        row.className = 'check-row deliv' + (checked ? ' checked' : '');
+        row.innerHTML = `
+          <div class="box"><svg viewBox="0 0 20 20" fill="none"><path d="M4 10.5l3.5 3.5L16 6" stroke="white" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="info"><div class="nm">${escapeHtml(item.categoria)}</div><div class="qty">Cantidad: ${escapeHtml(item.cantidad || '—')}</div></div>
+          <div class="time">${checked ? formatTime(state.deliveryChecks[key]) : ''}</div>`;
+        row.addEventListener('click', () => {
+          if (state.deliveryChecks[key]) delete state.deliveryChecks[key]; else state.deliveryChecks[key] = Date.now();
+          save(); renderEntregaChecklist(); updateEntregaProgress();
+        });
+        group.appendChild(row);
+      });
+      wrap.appendChild(group);
+    });
+  }
+  function updateEntregaProgress(){
+    const total = totalDeliveryItemCount();
+    const done = Object.keys(state.deliveryChecks).length;
+    el('progress-bar').classList.add('deliv');
+    el('progress-bar').style.width = total ? (done/total*100) + '%' : '0%';
+    el('progress-label').textContent = `${done} de ${total} productos entregados`;
+  }
+
+  el('finish-entrega-btn').addEventListener('click', () => showScreen('summary'));
+
+  // ================= RESUMEN =================
+  function renderSummary(){
+    el('sum-badge').textContent = 'Aprobado por ' + (state.aprobadoPor || '—');
+    el('sum-ruta').textContent = state.ruta || '—';
+    el('sum-chofer').textContent = state.chofer || '—';
+    el('sum-fecha').textContent = state.fecha || '—';
+    el('sum-temp').textContent = state.temp ? state.temp + ' °C' : 'sin registrar';
+    el('sum-personas').textContent = state.personaCarga || '—';
+    el('sum-aprueba').textContent = state.aprobadoPor || '—';
+
+    const loadList = el('summary-load-list'); loadList.innerHTML = '';
+    Object.entries(effectiveTotals()).forEach(([cat, qty]) => {
+      const checked = !!state.loadChecks[cat];
+      const row = document.createElement('div'); row.className = 'srow';
+      row.innerHTML = `<span>${escapeHtml(cat)} · ${escapeHtml(qty)}</span><span class="${checked?'st-ok':'st-warn'}">${checked ? formatTime(state.loadChecks[cat]) : 'no cargado'}</span>`;
+      loadList.appendChild(row);
+    });
+
+    const entList = el('summary-entrega-list'); entList.innerHTML = '';
+    state.paradas.forEach((parada, pi) => {
+      const g = document.createElement('div'); g.className = 'sgroup'; g.textContent = parada.cliente; entList.appendChild(g);
+      parada.items.forEach((item, ii) => {
+        const key = `p${pi}-i${ii}`; const checked = !!state.deliveryChecks[key];
+        const row = document.createElement('div'); row.className = 'srow';
+        row.innerHTML = `<span>${escapeHtml(item.categoria)}${item.cantidad ? ' · ' + escapeHtml(item.cantidad) : ''}</span>
+          <span class="${checked?'st-deliv':'st-warn'}">${checked ? formatTime(state.deliveryChecks[key]) : 'no entregado'}</span>`;
+        entList.appendChild(row);
+      });
+    });
+  }
+
+  function buildSummaryText(){
+    const lines = [];
+    lines.push('CHECKLIST DE RUTA — BENDITO CHEF');
+    lines.push('Ruta: ' + (state.ruta || '—'));
+    lines.push('Chofer: ' + (state.chofer || '—'));
+    lines.push('Fecha: ' + (state.fecha || '—'));
+    lines.push('Temperatura: ' + (state.temp ? state.temp + ' °C' : 'sin registrar'));
+    lines.push('Carga: ' + (state.personaCarga || '—'));
+    lines.push('Aprobado por: ' + (state.aprobadoPor || '—') + (state.aprobadoHora ? ' a las ' + formatTime(state.aprobadoHora) : ''));
+    lines.push('');
+    lines.push('CARGA POR CATEGORÍA:');
+    Object.entries(effectiveTotals()).forEach(([cat, qty]) => {
+      const checked = !!state.loadChecks[cat];
+      lines.push(`  - [${checked?'X':' '}] ${cat} (${qty})${checked ? ' — ' + formatTime(state.loadChecks[cat]) : ' — NO CARGADO'}`);
+    });
+    lines.push('');
+    lines.push('ENTREGA POR EMPRESA (itemizada):');
+    state.paradas.forEach((parada, pi) => {
+      lines.push(parada.cliente.toUpperCase() + ':');
+      parada.items.forEach((item, ii) => {
+        const key = `p${pi}-i${ii}`; const checked = !!state.deliveryChecks[key];
+        lines.push(`  - [${checked?'X':' '}] ${item.categoria}${item.cantidad ? ' ('+item.cantidad+')' : ''}${checked ? ' — ' + formatTime(state.deliveryChecks[key]) : ' — NO ENTREGADO'}`);
+      });
+    });
+    return lines.join('\n');
+  }
+
+  el('download-btn').addEventListener('click', async () => {
+    const text = buildSummaryText();
+    const filename = `Ruta ${state.ruta || ''} ${state.fecha || ''}.txt`.replace(/\s+/g,' ').trim();
+    try{
+      if (window.claude && window.claude.downloads){
+        const res = await window.claude.downloads.save({ filename, data: text });
+        el('download-hint').textContent = (res && res.saved === false) ? 'Descarga cancelada.' : 'Descargado. Envíalo por WhatsApp a Dayan y Sharyck.';
+      } else { throw new Error('no downloads api'); }
+    } catch(e){
+      const w = window.open('', '_blank');
+      if (w){ w.document.write('<pre style="white-space:pre-wrap;font-family:monospace;padding:20px">'+escapeHtml(text)+'</pre>'); }
+      el('download-hint').textContent = 'Se abrió el resumen en una pestaña para copiarlo.';
+    }
+  });
+
+  let resetArmed = false;
+  el('reset-btn').addEventListener('click', () => {
+    if (!resetArmed){
+      resetArmed = true;
+      el('reset-btn').textContent = 'Toca de nuevo para confirmar';
+      setTimeout(() => { resetArmed = false; el('reset-btn').textContent = 'Nueva carga'; }, 3000);
+      return;
+    }
+    resetArmed = false;
+    state = freshState(); parsedRutas = null; parsedTotals = null; save();
+    el('ch-code').value = ''; el('ch-details').classList.add('hidden'); el('ch-msg').classList.add('hidden');
+    el('s-chofer').value = '';
+    el('paste-area').value = ''; el('routes-list').innerHTML = ''; el('parse-msg').classList.add('hidden');
+    el('reset-btn').textContent = 'Nueva carga';
+    showScreen('mode');
+  });
+
+  function formatTime(ts){ return new Date(ts).toLocaleTimeString('es-CL', {hour:'2-digit', minute:'2-digit'}); }
+  function escapeHtml(s){ return String(s||'').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+  function escapeAttr(s){ return escapeHtml(s); }
+  function cssSafe(s){ return String(s).replace(/[^a-zA-Z0-9]/g,'_'); }
+
+  showScreen(state.screen || 'mode');
+})();
+</script>
+
+</body>
+</html>

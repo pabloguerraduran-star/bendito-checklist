@@ -520,12 +520,27 @@
     n.className = isError ? 'import-error' : 'import-result';
   }
 
+  // Checksum no criptográfico (cyrb53): detecta si el código se corrompió al copiar/pegar
+  // o si alguien lo editó a mano, para rechazarlo en vez de cargar datos alterados.
+  function checksum(str){
+    let h1 = 0xdeadbeef ^ str.length, h2 = 0x41c6ce57 ^ str.length;
+    for (let i = 0; i < str.length; i++){
+      const ch = str.charCodeAt(i);
+      h1 = Math.imul(h1 ^ ch, 2654435761);
+      h2 = Math.imul(h2 ^ ch, 1597334677);
+    }
+    h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+    h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+    return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(36);
+  }
+
   function buildRoutePackage(rutaName){
-    return JSON.stringify({
+    const payload = JSON.stringify({
       v: 1, ruta: rutaName, fecha: el('ad-fecha').value || state.fecha,
       rutaTotals: parsedTotals[rutaName] || {},
       paradas: parsedRutas[rutaName]
     });
+    return JSON.stringify({ p: payload, chk: checksum(payload) });
   }
 
   function renderRoutesList(rutaNames){
@@ -583,9 +598,20 @@
     const text = el('ch-code').value.trim();
     const msg = el('ch-msg'); msg.classList.remove('hidden');
     if (!text){ msg.textContent = 'Pega el código primero.'; msg.className = 'import-error'; return; }
-    let data;
-    try{ data = JSON.parse(text); }
+    let outer;
+    try{ outer = JSON.parse(text); }
     catch(e){ msg.textContent = 'No pude leer el código. Revisa que lo copiaste completo.'; msg.className = 'import-error'; return; }
+
+    let data;
+    if (outer && typeof outer.p === 'string' && typeof outer.chk === 'string'){
+      if (checksum(outer.p) !== outer.chk){
+        msg.textContent = 'Este código está dañado o fue editado — pídele a Sharyck/Oscar que te lo reenvíe.'; msg.className = 'import-error'; return;
+      }
+      try{ data = JSON.parse(outer.p); }
+      catch(e){ msg.textContent = 'Este código está dañado — pídele a Sharyck/Oscar que te lo reenvíe.'; msg.className = 'import-error'; return; }
+    } else {
+      data = outer; // compatibilidad con códigos generados antes de este cambio
+    }
     if (!data || !data.ruta || !data.paradas){ msg.textContent = 'El código no tiene el formato esperado.'; msg.className = 'import-error'; return; }
 
     msg.textContent = 'Ruta cargada correctamente.'; msg.className = 'import-result';

@@ -284,17 +284,17 @@
       <button class="secondary-btn" id="mode-back-chofer">← Volver</button>
     </section>
 
-    <!-- PANTALLA: CARGA (por categoría / total) -->
+    <!-- PANTALLA: CARGA (por empresa) -->
     <section id="screen-load" class="hidden">
       <h2 class="screen-title">Carga</h2>
-      <p class="screen-sub">Marca cada categoría a medida que la cargas, con la cantidad total de la ruta.</p>
+      <p class="screen-sub">Marca cada producto a medida que lo cargas, empresa por empresa.</p>
 
       <div class="grid2">
         <div class="field"><label for="l-temp">Temperatura (°C)</label><input type="text" inputmode="decimal" id="l-temp" placeholder="Ej. 4"></div>
         <div class="field"><label for="l-carga">Quién carga</label><input type="text" id="l-carga"></div>
       </div>
 
-      <div class="section-title">Categorías a cargar</div>
+      <div class="section-title">Carga por empresa</div>
       <div id="load-items"></div>
 
       <div class="footer-bar footer-static">
@@ -346,7 +346,7 @@
         <div class="k">Aprobado por</div><div class="v" id="sum-aprueba"></div>
       </div>
 
-      <div class="section-title">Carga (por categoría)</div>
+      <div class="section-title">Carga (por empresa)</div>
       <div class="summary-list" id="summary-load-list"></div>
 
       <div class="section-title">Entrega (por empresa)</div>
@@ -630,27 +630,36 @@
     el('tb-meta').textContent = state.chofer || '';
 
     const wrap = el('load-items'); wrap.innerHTML = '';
-    Object.entries(effectiveTotals()).forEach(([cat, qty]) => {
-      const checked = !!state.loadChecks[cat];
-      const row = document.createElement('div');
-      row.className = 'check-row' + (checked ? ' checked' : '');
-      row.innerHTML = `
-        <div class="box"><svg viewBox="0 0 20 20" fill="none"><path d="M4 10.5l3.5 3.5L16 6" stroke="white" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
-        <div class="info"><div class="nm">${escapeHtml(cat)}</div><div class="qty">Cantidad total: ${escapeHtml(qty)}</div></div>
-        <div class="time">${checked ? formatTime(state.loadChecks[cat]) : ''}</div>`;
-      row.addEventListener('click', () => {
-        if (state.loadChecks[cat]) delete state.loadChecks[cat]; else state.loadChecks[cat] = Date.now();
-        save(); renderLoadChecklist(); updateLoadProgress();
+    state.paradas.forEach((parada, pi) => {
+      const group = document.createElement('div'); group.className = 'parada-group';
+      const doneInParada = parada.items.filter((it,ii) => !!state.loadChecks[`p${pi}-i${ii}`]).length;
+      const head = document.createElement('div'); head.className = 'parada-head';
+      head.innerHTML = `<span>${escapeHtml(parada.cliente)}</span><span class="pct">${doneInParada}/${parada.items.length}</span>`;
+      group.appendChild(head);
+      parada.items.forEach((item, ii) => {
+        const key = `p${pi}-i${ii}`;
+        const checked = !!state.loadChecks[key];
+        const row = document.createElement('div');
+        row.className = 'check-row' + (checked ? ' checked' : '');
+        row.innerHTML = `
+          <div class="box"><svg viewBox="0 0 20 20" fill="none"><path d="M4 10.5l3.5 3.5L16 6" stroke="white" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="info"><div class="nm">${escapeHtml(item.categoria)}</div><div class="qty">Cantidad: ${escapeHtml(item.cantidad || '—')}</div></div>
+          <div class="time">${checked ? formatTime(state.loadChecks[key]) : ''}</div>`;
+        row.addEventListener('click', () => {
+          if (state.loadChecks[key]) delete state.loadChecks[key]; else state.loadChecks[key] = Date.now();
+          save(); renderLoadChecklist(); updateLoadProgress();
+        });
+        group.appendChild(row);
       });
-      wrap.appendChild(row);
+      wrap.appendChild(group);
     });
   }
   function updateLoadProgress(){
-    const total = Object.keys(effectiveTotals()).length;
+    const total = totalDeliveryItemCount();
     const done = Object.keys(state.loadChecks).length;
     el('progress-bar').classList.remove('deliv');
     el('progress-bar').style.width = total ? (done/total*100) + '%' : '0%';
-    el('progress-label').textContent = `${done} de ${total} categorías cargadas`;
+    el('progress-label').textContent = `${done} de ${total} productos cargados`;
   }
 
   el('finish-btn').addEventListener('click', () => showScreen('approve'));
@@ -658,18 +667,15 @@
   // ================= APROBACIÓN =================
   function renderApprove(){
     const list = el('approve-list'); list.innerHTML = '';
-    const g1 = document.createElement('div'); g1.className = 'sgroup'; g1.textContent = 'Carga por categoría'; list.appendChild(g1);
-    Object.entries(effectiveTotals()).forEach(([cat, qty]) => {
-      const checked = !!state.loadChecks[cat];
-      const row = document.createElement('div'); row.className = 'srow';
-      row.innerHTML = `<span>${escapeHtml(cat)} · ${escapeHtml(qty)}</span><span class="${checked?'st-ok':'st-warn'}">${checked ? formatTime(state.loadChecks[cat]) : 'no cargado'}</span>`;
-      list.appendChild(row);
-    });
-    const g2 = document.createElement('div'); g2.className = 'sgroup'; g2.textContent = 'Paradas de la ruta'; g2.style.marginTop='14px'; list.appendChild(g2);
-    state.paradas.forEach(p => {
-      const row = document.createElement('div'); row.className = 'srow';
-      row.innerHTML = `<span>${escapeHtml(p.cliente)}</span><span style="color:var(--mut)">${p.items.length} categoría(s)</span>`;
-      list.appendChild(row);
+    state.paradas.forEach((parada, pi) => {
+      const g = document.createElement('div'); g.className = 'sgroup'; g.textContent = parada.cliente; list.appendChild(g);
+      parada.items.forEach((item, ii) => {
+        const key = `p${pi}-i${ii}`; const checked = !!state.loadChecks[key];
+        const row = document.createElement('div'); row.className = 'srow';
+        row.innerHTML = `<span>${escapeHtml(item.categoria)}${item.cantidad ? ' · ' + escapeHtml(item.cantidad) : ''}</span>
+          <span class="${checked?'st-ok':'st-warn'}">${checked ? formatTime(state.loadChecks[key]) : 'no cargado'}</span>`;
+        list.appendChild(row);
+      });
     });
     el('a-nombre').value = state.aprobadoPor || '';
   }
@@ -736,11 +742,15 @@
     el('sum-aprueba').textContent = state.aprobadoPor || '—';
 
     const loadList = el('summary-load-list'); loadList.innerHTML = '';
-    Object.entries(effectiveTotals()).forEach(([cat, qty]) => {
-      const checked = !!state.loadChecks[cat];
-      const row = document.createElement('div'); row.className = 'srow';
-      row.innerHTML = `<span>${escapeHtml(cat)} · ${escapeHtml(qty)}</span><span class="${checked?'st-ok':'st-warn'}">${checked ? formatTime(state.loadChecks[cat]) : 'no cargado'}</span>`;
-      loadList.appendChild(row);
+    state.paradas.forEach((parada, pi) => {
+      const g = document.createElement('div'); g.className = 'sgroup'; g.textContent = parada.cliente; loadList.appendChild(g);
+      parada.items.forEach((item, ii) => {
+        const key = `p${pi}-i${ii}`; const checked = !!state.loadChecks[key];
+        const row = document.createElement('div'); row.className = 'srow';
+        row.innerHTML = `<span>${escapeHtml(item.categoria)}${item.cantidad ? ' · ' + escapeHtml(item.cantidad) : ''}</span>
+          <span class="${checked?'st-ok':'st-warn'}">${checked ? formatTime(state.loadChecks[key]) : 'no cargado'}</span>`;
+        loadList.appendChild(row);
+      });
     });
 
     const entList = el('summary-entrega-list'); entList.innerHTML = '';
@@ -766,10 +776,13 @@
     lines.push('Carga: ' + (state.personaCarga || '—'));
     lines.push('Aprobado por: ' + (state.aprobadoPor || '—') + (state.aprobadoHora ? ' a las ' + formatTime(state.aprobadoHora) : ''));
     lines.push('');
-    lines.push('CARGA POR CATEGORÍA:');
-    Object.entries(effectiveTotals()).forEach(([cat, qty]) => {
-      const checked = !!state.loadChecks[cat];
-      lines.push(`  - [${checked?'X':' '}] ${cat} (${qty})${checked ? ' — ' + formatTime(state.loadChecks[cat]) : ' — NO CARGADO'}`);
+    lines.push('CARGA POR EMPRESA (itemizada):');
+    state.paradas.forEach((parada, pi) => {
+      lines.push(parada.cliente.toUpperCase() + ':');
+      parada.items.forEach((item, ii) => {
+        const key = `p${pi}-i${ii}`; const checked = !!state.loadChecks[key];
+        lines.push(`  - [${checked?'X':' '}] ${item.categoria}${item.cantidad ? ' ('+item.cantidad+')' : ''}${checked ? ' — ' + formatTime(state.loadChecks[key]) : ' — NO CARGADO'}`);
+      });
     });
     lines.push('');
     lines.push('ENTREGA POR EMPRESA (itemizada):');
